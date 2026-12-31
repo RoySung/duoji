@@ -1,4 +1,3 @@
-import { Button } from '@heroui/react'
 import { useEffect } from 'react'
 import { useRouter } from 'next/router'
 import { useTranslations } from 'next-intl'
@@ -7,6 +6,7 @@ import { PageScaffold } from '@/components/ui/PageScaffold'
 import { SurfaceCard } from '@/components/ui/SurfaceCard'
 import { useAccountBookStore } from '@/stores/accountBook'
 import { useSettingsStore } from '@/stores/settings'
+import { AppButton } from '@/components/ui/AppButton'
 
 export function Index() {
   const router = useRouter()
@@ -66,14 +66,13 @@ export function Index() {
           <p className="mx-auto mt-2 max-w-[65ch] text-sm leading-6 text-muted-foreground text-pretty">
             {t('emptyState.noAccountBooks.description')}
           </p>
-          <Button
+          <AppButton
             className="mt-6 min-h-11 rounded-xl px-5"
-            color="primary"
             disableRipple
             onPress={() => void router.push('/account-books/new')}
           >
             {t('emptyState.noAccountBooks.action')}
-          </Button>
+          </AppButton>
         </SurfaceCard>
       </PageScaffold>
     </div>

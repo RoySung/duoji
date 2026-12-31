@@ -1,10 +1,10 @@
-import { Button } from '@heroui/react'
 import { useTranslations } from 'next-intl'
 import { PiReceiptBold } from 'react-icons/pi'
 import { Transaction } from '@/entities/transaction'
 import TransactionList from '@/components/transaction/TransactionList'
 import { formatAmount } from '@/utils/amountUtils'
 import { SurfaceCard } from '@/components/ui/SurfaceCard'
+import { AppButton } from '@/components/ui/AppButton'
 
 type Props = {
   transactions: Transaction[]
@@ -56,15 +56,14 @@ export default function UnsettledTransactionList({
             -{formatAmount(total, currency)}
           </span>
         </div>
-        <Button
-          className="min-h-11 w-full rounded-xl bg-primary px-4 text-body text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring min-[360px]:w-auto"
-          color="primary"
+        <AppButton
+          className="min-h-11 w-full rounded-xl px-4 text-body focus-visible:ring-2 focus-visible:ring-ring min-[360px]:w-auto"
           disableRipple
           isDisabled={!onConfirm}
           onPress={onConfirm}
         >
           {t('settlement.unsettled.reviewAndSettle')}
-        </Button>
+        </AppButton>
       </SurfaceCard>
 
       <TransactionList

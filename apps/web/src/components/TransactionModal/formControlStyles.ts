@@ -36,11 +36,11 @@ export const transactionTabsClassNames = {
 }
 
 export const bottomSheetClassNames = {
-  base: 'mx-0 mb-0 mt-auto w-full max-w-none rounded-t-2xl bg-card text-card-foreground shadow-lg sm:mx-4 sm:my-16 sm:max-w-xl sm:rounded-2xl',
+  base: 'mx-0 mb-0 mt-auto min-h-0 w-full max-w-none max-h-[calc(100dvh-env(safe-area-inset-top))] overflow-hidden rounded-t-2xl bg-card text-card-foreground shadow-lg sm:mx-4 sm:my-16 sm:max-h-[calc(100dvh-8rem)] sm:max-w-xl sm:rounded-2xl',
   wrapper: 'items-end sm:items-center',
-  header: 'border-b border-border px-5 py-4 sm:px-6',
+  header: 'shrink-0 border-b border-border px-5 py-4 sm:px-6',
   body: 'px-5 py-5 sm:px-6',
-  footer: 'border-t border-border px-5 py-4 sm:px-6',
+  footer: 'shrink-0 border-t border-border px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-4',
 }
 
 export const transactionModalClassNames = {

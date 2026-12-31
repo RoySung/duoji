@@ -1,9 +1,9 @@
-import { Button } from '@heroui/button'
 import { useRouter } from 'next/router'
 import { PiMapPinAreaFill } from 'react-icons/pi'
 
 import EntryShell from '@/components/onboarding/EntryShell'
 import { SurfaceCard } from '@/components/ui/SurfaceCard'
+import { AppButton } from '@/components/ui/AppButton'
 
 function Login() {
   const router = useRouter()
@@ -21,13 +21,12 @@ function Login() {
         <div className="space-y-2">
           <h1 className="text-headline font-semibold">Duoji</h1>
         </div>
-        <Button
-          color="primary"
+        <AppButton
           className="min-h-11 w-full rounded-xl px-4 text-body font-medium focus-visible:ring-2 focus-visible:ring-ring"
           onPress={onLogin}
         >
           Login
-        </Button>
+        </AppButton>
       </SurfaceCard>
     </div>
   )

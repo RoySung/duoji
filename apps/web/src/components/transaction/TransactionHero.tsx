@@ -127,7 +127,7 @@ export function TransactionHero({
         <div className="flex flex-wrap items-center gap-2">
           <button
             aria-label={refreshLabel}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-body font-medium text-primary-foreground shadow-sm outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-peach disabled:pointer-events-none disabled:opacity-55"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-action-primary px-4 text-body font-medium text-white shadow-sm outline-none transition-colors hover:bg-action-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-peach disabled:pointer-events-none disabled:opacity-55"
             disabled={isRefreshDisabled || isRefreshing}
             type="button"
             onClick={onRefresh}

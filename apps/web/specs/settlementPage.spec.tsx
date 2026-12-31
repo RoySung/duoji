@@ -926,10 +926,11 @@ describe('Settlement page', () => {
     fireEvent.change(screen.getByLabelText('Amount'), {
       target: { value: '240' },
     })
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
     fireEvent.change(screen.getByLabelText('Description'), {
       target: { value: 'Dinner after settlement' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Create' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Create' }))
 
     await waitFor(() => {
       expect(queryClient.getQueryData<Transaction[]>(rangeKey)).toEqual([

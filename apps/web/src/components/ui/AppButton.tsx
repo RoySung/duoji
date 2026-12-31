@@ -41,6 +41,7 @@ const appearanceVariant: Record<
 /**
  * Application-owned semantic entry point for HeroUI buttons.
  *
+ * The solid primary fill uses the action palette in both themes.
  * Dark solid fills use white labels. Apply the important foreground utility
  * after caller classes so class merging preserves it alongside custom typography.
  */
@@ -55,6 +56,9 @@ export const AppButton = forwardRef<HTMLButtonElement, AppButtonProps>(
         {...props}
         ref={ref}
         className={cn(
+          appearance === 'solid' &&
+            tone === 'primary' &&
+            'bg-action-primary',
           className,
           usesWhiteSolidForeground && '!text-white',
           appearance === 'solid' && tone === 'neutral' && 'dark:!text-white'

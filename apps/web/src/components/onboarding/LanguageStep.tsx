@@ -1,9 +1,9 @@
-import { Button } from '@heroui/react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import StepShell from './StepShell'
 import { useSettingsStore } from '@/stores/settings'
 import { SUPPORTED_LOCALES, SupportedLocale } from '@/i18n/config'
+import { AppButton } from '@/components/ui/AppButton'
 
 type LanguageStepProps = {
   onAdvance: () => void
@@ -34,14 +34,13 @@ export default function LanguageStep({ onAdvance }: LanguageStepProps) {
       description={t('onboarding.step1.description')}
       canSkip={false}
       primaryAction={
-        <Button
-          color="primary"
+        <AppButton
           className="min-h-11 rounded-xl px-4 text-body font-medium focus-visible:ring-2 focus-visible:ring-ring"
           isLoading={submitting}
           onPress={() => void handleConfirm()}
         >
           {t('common.next')}
-        </Button>
+        </AppButton>
       }
     >
       <div className="flex flex-col gap-2">

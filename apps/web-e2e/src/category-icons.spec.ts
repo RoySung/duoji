@@ -5,7 +5,7 @@ async function openCategorySettings(page: Page, bookName: string) {
   await page.getByRole('button', { name: bookName, exact: true }).click()
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: 'Edit', exact: true })
+    .getByRole('link', { name: 'Edit', exact: true })
     .click()
   await page.getByRole('button', { name: 'Manage categories' }).click()
   return page.getByRole('dialog', { name: `${bookName} — Categories` })
@@ -72,6 +72,7 @@ test('a new book renders built-in category icons with Iconify blocked', async ({
   await transaction
     .locator('[data-onboarding-anchor="transaction-form-amount"] input')
     .fill('150')
+  await transaction.getByRole('button', { name: 'Done', exact: true }).click()
   await transaction
     .locator('[data-onboarding-anchor="transaction-form-submit"] button')
     .click()

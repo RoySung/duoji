@@ -17,6 +17,7 @@ import CategoryGroupItem from './CategoryGroupItem'
 import DeleteConfirmModal from './DeleteConfirmModal'
 import { SurfaceCard } from '@/components/ui/SurfaceCard'
 import { transactionTabsClassNames } from '@/components/TransactionModal/formControlStyles'
+import { AppButton } from '@/components/ui/AppButton'
 
 type CategorySettingsPageProps = {
   accountBookId: string
@@ -455,16 +456,15 @@ export default function CategorySettingsPage({
             <PiXBold size={14} />
             {t('common.discard')}
           </Button>
-          <Button
+          <AppButton
             className="min-h-11 w-full rounded-xl"
-            color="primary"
             disableRipple
             isLoading={isSaving}
             startContent={isSaving ? null : <PiFloppyDiskDuotone size={14} />}
             onPress={handleSave}
           >
             {t('common.save')}
-          </Button>
+          </AppButton>
         </div>
       )}
     </div>

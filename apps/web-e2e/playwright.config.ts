@@ -4,6 +4,7 @@ import { workspaceRoot } from '@nx/devkit'
 
 // For CI, you may want to set BASE_URL to the deployed application.
 const baseURL = process.env['BASE_URL'] || 'http://localhost:3010'
+const mobileSpecs = '**/*-mobile.spec.ts'
 
 /**
  * Read environment variables from file.
@@ -32,25 +33,30 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: ['**/transaction-modal-mobile.spec.ts'],
+      testIgnore: [mobileSpecs],
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'firefox',
-      testIgnore: ['**/transaction-modal-mobile.spec.ts'],
+      testIgnore: [mobileSpecs],
       use: { ...devices['Desktop Firefox'] },
     },
 
     {
       name: 'webkit',
-      testIgnore: ['**/transaction-modal-mobile.spec.ts'],
+      testIgnore: [mobileSpecs],
       use: { ...devices['Desktop Safari'] },
     },
 
     {
+      name: 'mobile-chromium',
+      testMatch: [mobileSpecs],
+      use: { ...devices['Pixel 5'] },
+    },
+    {
       name: 'mobile-webkit',
-      testMatch: ['**/transaction-modal-mobile.spec.ts'],
+      testMatch: [mobileSpecs],
       use: { ...devices['iPhone 12'] },
     },
 

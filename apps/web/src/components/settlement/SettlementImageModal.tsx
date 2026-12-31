@@ -22,7 +22,6 @@ import {
   settlementModalContentClassName,
   settlementModalFooterClassName,
   settlementModalHeaderClassName,
-  settlementModalPrimaryActionClassName,
 } from './settlementModalStyles'
 
 type Props = {
@@ -209,7 +208,7 @@ export default function SettlementImageModal({
             {t('common.close')}
           </Button>
           <AppButton
-            className={settlementModalPrimaryActionClassName}
+            className={settlementModalActionClassName}
             isDisabled={!canShare || isSharing}
             isLoading={isSharing}
             onPress={shareImage}

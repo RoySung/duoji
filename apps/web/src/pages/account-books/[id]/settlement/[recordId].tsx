@@ -116,14 +116,14 @@ export default function SettlementRecordDetailPage() {
             <p className="text-body leading-6 text-muted-foreground">
               {t('settlement.recordPage.notFound')}
             </p>
-            <Button
-              className="mt-5 min-h-11 rounded-xl bg-primary px-4 text-body text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            <AppButton
+              className="mt-5 min-h-11 rounded-xl px-4 text-body focus-visible:ring-2 focus-visible:ring-ring"
               onPress={() =>
                 void router.push(`/account-books/${accountBookId}/settlement`)
               }
             >
               {t('settlement.recordPage.back')}
-            </Button>
+            </AppButton>
           </SurfaceCard>
         </PageScaffold>
       </div>

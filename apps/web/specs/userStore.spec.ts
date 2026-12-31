@@ -281,6 +281,31 @@ describe('User Store', () => {
     expect(store.getState().error).toBe('simulated create failure')
   })
 
+  it('persists a new profile when the browser does not expose randomUUID', async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(crypto, 'randomUUID')
+    Object.defineProperty(crypto, 'randomUUID', {
+      configurable: true,
+      value: undefined,
+    })
+
+    try {
+      const repo = new InMemoryUserRepo()
+      const store = createUserStore(new InMemoryAccountBookRepo(), repo)
+      const created = await store
+        .getState()
+        .createRegisteredUser('Alice', 'alice@example.com')
+
+      expect(created?.id).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+      )
+      expect(repo.users).toEqual([created])
+      expect(store.getState().error).toBeNull()
+    } finally {
+      if (descriptor) Object.defineProperty(crypto, 'randomUUID', descriptor)
+      else Reflect.deleteProperty(crypto, 'randomUUID')
+    }
+  })
+
   it('does not let a stale initialize overwrite a later added virtual user', async () => {
     const accountBook = createAccountBookFixture({ userIds: [userList[0]!.id] })
     const accountBookRepo = new InMemoryAccountBookRepo([accountBook])

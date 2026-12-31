@@ -1,5 +1,4 @@
 import {
-  Button,
   Modal,
   ModalBody,
   ModalContent,
@@ -15,6 +14,7 @@ import {
 } from 'react-icons/pi'
 import type { ComponentType } from 'react'
 import { useSettingsStore } from '@/stores/settings'
+import { AppButton } from '@/components/ui/AppButton'
 
 type Highlight = {
   icon: ComponentType<{ className?: string }>
@@ -108,14 +108,13 @@ export default function OnboardingWelcomeModal() {
           </ul>
         </ModalBody>
         <ModalFooter className="px-5 pb-5 pt-4 sm:px-8 sm:pb-7">
-          <Button
-            color="primary"
+          <AppButton
             onPress={handleClose}
             className="min-h-11 w-full rounded-xl px-4 text-body font-medium focus-visible:ring-2 focus-visible:ring-ring"
             size="lg"
           >
             {t('onboarding.welcome.cta')}
-          </Button>
+          </AppButton>
         </ModalFooter>
       </ModalContent>
     </Modal>

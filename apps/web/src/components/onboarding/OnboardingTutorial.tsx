@@ -4,12 +4,15 @@ import { useTranslations } from 'next-intl'
 import { ReactNode, useCallback, useEffect, useMemo, useRef } from 'react'
 import { Button } from '@heroui/react'
 import { useAccountBookStore } from '@/stores/accountBook'
+import { AppButton } from '@/components/ui/AppButton'
 
 export type OnboardingSubStep = {
   selector: string
+  highlightedSelectors?: string[]
   titleKey: string
   descriptionKey: string
   showNextButton?: boolean
+  waitForAnchor?: boolean
 }
 
 export type OnboardingStep = 3 | 4 | 5 | 6 | 7 | 8
@@ -44,7 +47,8 @@ function nextHrefAfterStep(
 
 function waitForElement(
   selector: string,
-  timeoutMs: number
+  signal: AbortSignal,
+  timeoutMs?: number
 ): Promise<Element | null> {
   if (typeof document === 'undefined') {
     return Promise.resolve(null)
@@ -54,19 +58,21 @@ function waitForElement(
     return Promise.resolve(existing)
   }
   return new Promise((resolve) => {
+    function finish(element: Element | null) {
+      observer.disconnect()
+      window.clearTimeout(timer)
+      signal.removeEventListener('abort', abort)
+      resolve(element)
+    }
+    const abort = () => finish(null)
     const observer = new MutationObserver(() => {
       const found = document.querySelector(selector)
-      if (found) {
-        observer.disconnect()
-        window.clearTimeout(timer)
-        resolve(found)
-      }
+      if (found) finish(found)
     })
     observer.observe(document.body, { childList: true, subtree: true })
-    const timer = window.setTimeout(() => {
-      observer.disconnect()
-      resolve(null)
-    }, timeoutMs)
+    const timer =
+      timeoutMs === undefined ? undefined : window.setTimeout(abort, timeoutMs)
+    signal.addEventListener('abort', abort, { once: true })
   })
 }
 
@@ -137,15 +143,12 @@ export default function OnboardingTutorial({
 
   const totalSubSteps = normalizedSubSteps.length
 
-  const selectorList = useMemo(
-    () => normalizedSubSteps.map((s) => s.selector),
-    [normalizedSubSteps]
-  )
-
   const steps: StepType[] = useMemo(
     () =>
       normalizedSubSteps.map((sub, idx) => ({
         selector: sub.selector,
+        highlightedSelectors: sub.highlightedSelectors,
+        mutationObservables: sub.highlightedSelectors,
         position: 'top',
         content: ({ setCurrentStep }) => {
           const isLast = idx === totalSubSteps - 1
@@ -180,17 +183,16 @@ export default function OnboardingTutorial({
                 >
                   {t('common.skip')}
                 </Button>
-                {sub.showNextButton || isLast ? (
-                  <Button
+                {(sub.showNextButton ?? isLast) ? (
+                  <AppButton
                     className="min-h-11 rounded-xl px-4 text-body font-medium focus-visible:ring-2 focus-visible:ring-ring"
                     size="sm"
-                    color="primary"
                     onPress={goNext}
                   >
                     {step === ONBOARDING_FINAL_STEP && isLast
                       ? t('onboarding.shell.finish')
                       : t('common.next')}
-                  </Button>
+                  </AppButton>
                 ) : null}
               </div>
             </div>
@@ -207,6 +209,7 @@ export default function OnboardingTutorial({
       showCloseButton
       showNavigation={false}
       showDots={false}
+      disableKeyboardNavigation={step === 6}
       disableInteraction={false}
       onClickClose={({ setIsOpen: close }) => {
         close(false)
@@ -256,7 +259,7 @@ export default function OnboardingTutorial({
     >
       <TutorialController step={step} />
       <SelectorWaiter
-        selectors={selectorList}
+        subSteps={normalizedSubSteps}
         step={step}
         onTimeout={advance}
       />
@@ -266,11 +269,11 @@ export default function OnboardingTutorial({
 }
 
 function SelectorWaiter({
-  selectors,
+  subSteps,
   step,
   onTimeout,
 }: {
-  selectors: string[]
+  subSteps: OnboardingSubStep[]
   step: OnboardingStep
   onTimeout: () => void
 }) {
@@ -280,11 +283,13 @@ function SelectorWaiter({
 
   useEffect(() => {
     if (!active || !isOpen) return
-    const selector = selectors[currentStep]
-    if (!selector) return
-    let cancelled = false
-    void waitForElement(selector, ANCHOR_WAIT_TIMEOUT_MS).then((el) => {
-      if (cancelled) return
+    const subStep = subSteps[currentStep]
+    if (!subStep?.selector) return
+    const controller = new AbortController()
+    const { signal } = controller
+    const timeout = subStep.waitForAnchor ? undefined : ANCHOR_WAIT_TIMEOUT_MS
+    void waitForElement(subStep.selector, signal, timeout).then((el) => {
+      if (signal.aborted) return
       if (!el) {
         onTimeout()
         return
@@ -298,14 +303,14 @@ function SelectorWaiter({
           : 'smooth',
       })
       window.setTimeout(() => {
-        if (cancelled) return
+        if (signal.aborted) return
         window.dispatchEvent(new Event('resize'))
       }, 350)
     })
     return () => {
-      cancelled = true
+      controller.abort()
     }
-  }, [active, isOpen, currentStep, selectors, onTimeout])
+  }, [active, isOpen, currentStep, subSteps, onTimeout])
 
   return null
 }

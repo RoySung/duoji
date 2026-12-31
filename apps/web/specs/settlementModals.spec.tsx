@@ -280,9 +280,12 @@ describe('settlement modal presentation and behavior', () => {
       screen.getByRole('heading', { name: 'Mark transfer done' }).className
     ).toContain('text-title')
 
-    fireEvent.change(amountInput, { target: { value: '123.45' } })
+    fireEvent.click(amountInput)
+    fireEvent.change(amountInput, { target: { value: '120+3.45' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+    expect(onConfirm).not.toHaveBeenCalled()
     fireEvent.change(noteInput, { target: { value: 'Paid in cash' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm' }))
 
     await waitFor(() =>
       expect(onConfirm).toHaveBeenCalledWith(123.45, 'Paid in cash')

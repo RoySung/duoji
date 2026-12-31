@@ -1,4 +1,19 @@
 {
+  "amountKeypad": {
+    "title": "Amount keypad",
+    "divide": "Divide",
+    "multiply": "Multiply",
+    "subtract": "Subtract",
+    "add": "Add",
+    "decimal": "Decimal point",
+    "equals": "Equals",
+    "delete": "Delete digit",
+    "clear": "Clear",
+    "cancel": "Cancel",
+    "done": "Done",
+    "result": "Result {amount}",
+    "invalid": "Enter a complete calculation and a valid amount."
+  },
   "common": {
     "next": "Next",
     "back": "Back",
@@ -89,7 +104,7 @@
       },
       "sub2": {
         "title": "Enter the amount",
-        "description": "Type how much was spent. The total drives the per-person split."
+        "description": "Enter how much was spent and tap Done. The total drives the per-person split."
       },
       "sub3": {
         "title": "Pick a category",
@@ -317,6 +332,8 @@
     "splitWithPlaceholder": "Select people to split with",
     "splitDescription": "Split equally by default. You can customize amounts if needed.",
     "splitDetailTitle": "Split Detail",
+    "detailAmountRemaining": "Amount still to allocate: {amount}",
+    "detailAmountOver": "Amount over the total: {amount}",
     "receivedBy": "Received By",
     "receivedByPlaceholder": "Select an income recipient",
     "errorTitle": "Error",

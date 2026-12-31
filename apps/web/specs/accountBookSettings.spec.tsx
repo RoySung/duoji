@@ -15,6 +15,7 @@ import Settings from '../src/pages/settings'
 import NewAccountBookRoute from '../src/pages/account-books/new'
 import AccountBookSettingsRoute from '../src/pages/account-books/[id]/settings'
 import AccountBookForm from '../src/components/accountBookSettings/AccountBookForm'
+import AccountBookMenu from '../src/components/accountBook/AccountBookMenu'
 import AccountBookStep from '../src/components/onboarding/AccountBookStep'
 import NavBar from '../src/components/layout/navbar'
 import { AccountBook, AccountBookRepo } from '../src/entities/accountBook'
@@ -617,6 +618,34 @@ describe('Account book settings pages', () => {
     mockedUseRouter.mockReset()
     window.localStorage.removeItem(THEME_STORAGE_KEY)
     document.documentElement.classList.remove('dark', 'light')
+  })
+
+  it('links separately to book settings and book switching in the drawer', async () => {
+    const active = createAccountBookFixture({ id: 'daily' })
+    const other = createAccountBookFixture({ id: 'travel', name: 'Tokyo Trip' })
+    await renderWithProviders(
+      <HeroUIProvider disableAnimation>
+        <AccountBookMenu
+          accountBooks={[active, other]}
+          currentAccountBook={active}
+        />
+      </HeroUIProvider>,
+      { pathname: '/account-books/[id]', query: { id: active.id } }
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: active.name }))
+    const drawer = within(await screen.findByRole('dialog'))
+    expect(
+      drawer
+        .getAllByRole('link', { name: 'Edit' })
+        .map((link) => link.getAttribute('href'))
+    ).toEqual([
+      '/account-books/daily/settings',
+      '/account-books/travel/settings',
+    ])
+    expect(
+      drawer.getByRole('link', { name: other.name }).getAttribute('href')
+    ).toBe('/account-books/travel')
   })
 
   it('redirects the home page to the first account book when data is initialized', async () => {

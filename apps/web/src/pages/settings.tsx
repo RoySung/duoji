@@ -23,6 +23,7 @@ import {
 import { useSettingsStore } from '@/stores/settings'
 import { SUPPORTED_LOCALES, type SupportedLocale } from '@/i18n/config'
 import { resetAllData } from '@/lib/dexie'
+import { AppButton } from '@/components/ui/AppButton'
 
 export default function Settings() {
   const [hasHydrated, setHasHydrated] = useState(false)
@@ -198,16 +199,16 @@ export default function Settings() {
                 >
                   {t('common.cancel')}
                 </Button>
-                <Button
+                <AppButton
                   className="min-h-11 rounded-xl text-body"
-                  color="danger"
+                  tone="danger"
                   onPress={handleReset}
                   isLoading={isResetting}
                 >
                   {isResetting
                     ? t('settings.reset.resetting')
                     : t('settings.reset.confirmAction')}
-                </Button>
+                </AppButton>
               </ModalFooter>
             </>
           )}

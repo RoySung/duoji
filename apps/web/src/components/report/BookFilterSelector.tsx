@@ -12,6 +12,7 @@ import {
 import { useTranslations } from 'next-intl'
 import { PiFunnelBold } from 'react-icons/pi'
 import { AccountBook } from '@/entities/accountBook'
+import { AppButton } from '@/components/ui/AppButton'
 
 type Props = {
   accountBooks: AccountBook[]
@@ -134,13 +135,12 @@ export default function BookFilterSelector({
           </DrawerBody>
 
           <DrawerFooter>
-            <Button
-              color="primary"
+            <AppButton
               onPress={() => setIsOpen(false)}
               className="min-h-11 rounded-xl text-body"
             >
               {t('report.tagFilter.done')}
-            </Button>
+            </AppButton>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>

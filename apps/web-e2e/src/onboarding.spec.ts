@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
 
 import {
   clearLocalData,
@@ -69,7 +69,36 @@ test.describe('onboarding flow', () => {
     await expect(
       page.locator('[data-onboarding-anchor="create-transaction"]')
     ).toBeVisible()
-    await page.getByRole('button', { name: /Close Tour/ }).click()
+    await page.locator('[data-onboarding-anchor="create-transaction"]').click()
+    const amountStep = page.getByRole('heading', { name: 'Enter the amount' })
+    await expect(amountStep).toBeVisible()
+    const keypad = page.getByRole('group', { name: 'Amount keypad' })
+    const next = page.getByRole('button', { name: 'Next', exact: true })
+    await keypad.getByRole('button', { name: '9', exact: true }).click()
+    await expect(next).toBeHidden()
+    await page.keyboard.press('ArrowRight')
+    await expect(amountStep).toBeVisible()
+    await keypad.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await expect(keypad).toBeHidden()
+    await expect(amountStep).toBeVisible()
+    await page
+      .locator('[data-onboarding-anchor="transaction-form-amount"] input')
+      .click()
+    await keypad.getByRole('button', { name: '9', exact: true }).click()
+    await keypad.getByRole('button', { name: 'Done', exact: true }).click()
+
+    for (const heading of ['Pick a category', 'Set who paid', 'Set the split']) {
+      await expect(page.getByRole('heading', { name: heading })).toBeVisible()
+      await next.click()
+    }
+    await expect(
+      page.getByRole('heading', { name: 'Save the transaction' })
+    ).toBeVisible()
+    await expect(next).toBeHidden()
+    await page
+      .locator('[data-onboarding-anchor="transaction-form-submit"]')
+      .getByRole('button', { name: 'Create' })
+      .click()
 
     // Step 7 — settlement page
     await expect(page).toHaveURL(/settlement\?onboarding=7/)
@@ -90,6 +119,7 @@ test.describe('onboarding flow', () => {
 
     // Flow finishes with the welcome modal, then returns to the account book.
     await completeWelcomeModal(page)
+    await expect(page.getByTestId('transaction-list')).toContainText('9')
   })
 
   test('skip on tutorial steps advances the flow', async ({ page }) => {

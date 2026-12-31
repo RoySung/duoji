@@ -21,6 +21,7 @@ test.describe('Transactions', () => {
     // Fill amount
     const amountInput = dialog.locator('[data-onboarding-anchor="transaction-form-amount"] input')
     await amountInput.fill('150')
+    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
 
     // Submit transaction
     const submitButton = dialog.locator('span[data-onboarding-anchor="transaction-form-submit"] button')
@@ -54,6 +55,7 @@ test.describe('Transactions', () => {
     )
 
     await amountInput.fill('150')
+    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
     await submitButton.click()
     await expect(dialog).toBeHidden()
 
@@ -65,6 +67,7 @@ test.describe('Transactions', () => {
     await expect(dialog).toBeVisible()
 
     await amountInput.fill('275')
+    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
     await submitButton.click()
     await expect(dialog).toBeHidden()
 
@@ -83,6 +86,7 @@ test.describe('Transactions', () => {
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
     await dialog.locator('[data-onboarding-anchor="transaction-form-amount"] input').fill('200')
+    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
     await dialog.locator('span[data-onboarding-anchor="transaction-form-submit"] button').click()
     await expect(dialog).toBeHidden()
 

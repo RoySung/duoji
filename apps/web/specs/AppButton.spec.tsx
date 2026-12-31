@@ -114,6 +114,7 @@ describe('AppButton', () => {
     render(<AppButton className="text-body !text-foreground">Save</AppButton>)
 
     const classes = screen.getByRole('button', { name: 'Save' }).classList
+    expect(classes.contains('bg-action-primary')).toBe(true)
     expect(classes.contains('text-body')).toBe(true)
     expect(classes.contains('!text-white')).toBe(true)
     expect(classes.contains('!text-foreground')).toBe(false)

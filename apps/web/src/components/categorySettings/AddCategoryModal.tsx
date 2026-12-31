@@ -205,7 +205,11 @@ export default function AddCategoryModal({
                 <Button
                   key={source}
                   aria-pressed={iconSource === source}
-                  className="min-h-11"
+                  className={
+                    iconSource === source
+                      ? 'min-h-11 bg-action-primary !text-white'
+                      : 'min-h-11'
+                  }
                   color={iconSource === source ? 'primary' : 'default'}
                   type="button"
                   variant={iconSource === source ? 'solid' : 'bordered'}

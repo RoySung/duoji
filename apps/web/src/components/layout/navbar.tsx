@@ -222,7 +222,7 @@ export default function NavBar() {
         ) : (
           <button
             aria-label={t('navbar.newTransaction')}
-            className="relative flex h-14 w-14 -translate-y-2 items-center justify-center justify-self-center rounded-2xl bg-primary text-primary-foreground shadow-[0_14px_28px_-14px_hsl(var(--primary)/0.9)] outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+            className="relative flex h-14 w-14 -translate-y-2 items-center justify-center justify-self-center rounded-2xl bg-action-primary text-white shadow-[0_14px_28px_-14px_hsl(var(--primary)/0.9)] outline-none transition-colors hover:bg-action-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             data-onboarding-anchor="create-transaction"
             type="button"
             onClick={handleAddTransaction}

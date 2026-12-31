@@ -1,4 +1,5 @@
 import { useRouter } from 'next/router'
+import Link from 'next/link'
 import {
   Button,
   Chip,
@@ -33,11 +34,6 @@ export default function AccountBookMenu({
 
   function handleSelect(id: string) {
     void router.push(`/account-books/${id}`)
-    setIsOpen(false)
-  }
-
-  function handleEdit(id: string) {
-    void router.push(`/account-books/${id}/settings`)
     setIsOpen(false)
   }
 
@@ -95,17 +91,26 @@ export default function AccountBookMenu({
             </article>
             {accountBooks.map((ab) => {
               const isActive = ab.id === currentAccountBook?.id
+              const bookHref = `/account-books/${ab.id}`
 
               return (
                 <article
                   key={ab.id}
-                  className={`flex flex-col gap-3 rounded-2xl border px-4 py-4 transition-colors ${
+                  className={`relative isolate flex flex-col gap-3 rounded-2xl border px-4 py-4 transition-colors ${
                     isActive
                       ? 'border-primary/30 bg-primary/5'
                       : 'cursor-pointer border-border bg-card/80 hover:bg-muted/35'
                   }`}
-                  onClick={isActive ? undefined : () => handleSelect(ab.id)}
                 >
+                  {!isActive && (
+                    <Link
+                      href={bookHref}
+                      className="absolute inset-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <span className="sr-only">{ab.name}</span>
+                    </Link>
+                  )}
                   <div className="flex items-center gap-2">
                     <span className="flex-1 truncate text-sm font-semibold text-foreground">
                       {ab.name}
@@ -123,18 +128,14 @@ export default function AccountBookMenu({
                       {ab.description}
                     </p>
                   ) : null}
-                  <div
-                    className="flex gap-2"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <Button
-                      size="sm"
-                      color="default"
-                      variant="bordered"
-                      onPress={() => handleEdit(ab.id)}
+                  <div className="flex">
+                    <Link
+                      href={`${bookHref}/settings`}
+                      className="relative z-10 inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-sm font-medium text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                      onClick={() => setIsOpen(false)}
                     >
                       {t('accountBook.menu.edit')}
-                    </Button>
+                    </Link>
                   </div>
                 </article>
               )

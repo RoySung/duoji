@@ -18,7 +18,6 @@ import {
   settlementModalContentClassName,
   settlementModalFooterClassName,
   settlementModalHeaderClassName,
-  settlementModalPrimaryActionClassName,
 } from './settlementModalStyles'
 
 type Props = {
@@ -89,7 +88,7 @@ export default function SettlementMarkdownModal({
             {t('common.close')}
           </Button>
           <AppButton
-            className={settlementModalPrimaryActionClassName}
+            className={settlementModalActionClassName}
             aria-label={
               copied
                 ? t('settlement.markdown.copiedAria')

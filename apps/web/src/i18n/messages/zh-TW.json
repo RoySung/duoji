@@ -1,4 +1,19 @@
 {
+  "amountKeypad": {
+    "title": "金額鍵盤",
+    "divide": "除",
+    "multiply": "乘",
+    "subtract": "減",
+    "add": "加",
+    "decimal": "小數點",
+    "equals": "等於",
+    "delete": "刪除一位",
+    "clear": "清除",
+    "cancel": "取消",
+    "done": "完成",
+    "result": "結果 {amount}",
+    "invalid": "請輸入完整的算式及有效金額。"
+  },
   "common": {
     "next": "下一步",
     "back": "上一步",
@@ -89,7 +104,7 @@
       },
       "sub2": {
         "title": "輸入金額",
-        "description": "輸入這筆交易花了多少錢，金額會用來計算每人分攤。"
+        "description": "輸入這筆交易的金額，然後點「完成」。金額會用來計算每人分攤。"
       },
       "sub3": {
         "title": "選擇分類",
@@ -317,6 +332,8 @@
     "splitWithPlaceholder": "選擇一起分攤的人",
     "splitDescription": "預設平均分攤，可依需求自訂金額。",
     "splitDetailTitle": "分攤明細",
+    "detailAmountRemaining": "尚差 {amount} 未分配",
+    "detailAmountOver": "已超出總金額 {amount}",
     "receivedBy": "收款人",
     "receivedByPlaceholder": "選擇收款人",
     "errorTitle": "錯誤",

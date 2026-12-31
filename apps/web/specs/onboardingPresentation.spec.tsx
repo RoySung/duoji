@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import Login from '../src/pages/login'
 import StepShell from '../src/components/onboarding/StepShell'
 import OnboardingWelcomeModal from '../src/components/onboarding/OnboardingWelcomeModal'
+import ProfileStep from '../src/components/onboarding/ProfileStep'
 
 const mockPush = jest.fn()
 const mockReplace = jest.fn()
@@ -23,11 +24,17 @@ jest.mock('../src/stores/settings', () => ({
     selector({ markOnboardingComplete: mockMarkOnboardingComplete }),
 }))
 
+jest.mock('../src/stores/user', () => ({
+  useUserStore: (selector: (state: object) => unknown) =>
+    selector({ isLoading: false }),
+}))
+
 jest.mock('@heroui/toast', () => ({
   ToastProvider: () => null,
 }))
 
 jest.mock('@heroui/react', () => ({
+  Input: jest.requireActual('@heroui/react').Input,
   HeroUIProvider: ({ children }: { children: ReactNode }) => children,
   Button: ({
     children,
@@ -72,27 +79,28 @@ jest.mock('@heroui/react', () => ({
   ModalFooter: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }))
 
-jest.mock('@heroui/button', () => ({
-  Button: ({
-    children,
-    className,
-    onPress,
-  }: {
-    children: ReactNode
-    className?: string
-    onPress?: () => void
-  }) => (
-    <button type="button" className={className} onClick={onPress}>
-      {children}
-    </button>
-  ),
-}))
-
 describe('onboarding presentation', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockMarkOnboardingComplete.mockResolvedValue(undefined)
     mockReplace.mockResolvedValue(true)
+  })
+
+  it('uses the shared white foreground for the profile Next button', () => {
+    render(<ProfileStep onCreated={jest.fn()} />)
+
+    const next = screen.getByRole('button', { name: 'Next' })
+    expect(next.hasAttribute('disabled')).toBe(true)
+    expect(next.classList.contains('!text-white')).toBe(true)
+
+    fireEvent.change(screen.getByLabelText(/your name/i), {
+      target: { value: 'Test User' },
+    })
+    fireEvent.change(screen.getByLabelText(/your email/i), {
+      target: { value: 'test@example.com' },
+    })
+    expect(next.hasAttribute('disabled')).toBe(false)
+    expect(next.classList.contains('!text-white')).toBe(true)
   })
 
   it('uses the shared entry shell and surface for login without changing navigation', () => {
@@ -109,6 +117,7 @@ describe('onboarding presentation', () => {
 
     const login = screen.getByRole('button', { name: 'Login' })
     expect(login.className).toContain('min-h-11')
+    expect(login.classList.contains('!text-white')).toBe(true)
     fireEvent.click(login)
     expect(mockPush).toHaveBeenCalledWith('/')
   })
@@ -177,6 +186,7 @@ describe('onboarding presentation', () => {
       name: 'Log my first expense',
     })
     expect(complete.className).toContain('min-h-11')
+    expect(complete.classList.contains('!text-white')).toBe(true)
     fireEvent.click(complete)
 
     await waitFor(() => {

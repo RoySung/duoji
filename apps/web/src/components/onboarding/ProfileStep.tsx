@@ -1,8 +1,9 @@
-import { Button, Input, addToast } from '@heroui/react'
+import { Input, addToast } from '@heroui/react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import StepShell from './StepShell'
 import { compactInputClassNames } from '@/components/TransactionModal/formControlStyles'
+import { AppButton } from '@/components/ui/AppButton'
 import { useUserStore } from '@/stores/user'
 
 type ProfileStepProps = {
@@ -43,15 +44,14 @@ export default function ProfileStep({ onCreated }: ProfileStepProps) {
       description={t('onboarding.step2.description')}
       canSkip={false}
       primaryAction={
-        <Button
-          color="primary"
+        <AppButton
           className="min-h-11 rounded-xl px-4 text-body font-medium focus-visible:ring-2 focus-visible:ring-ring"
           isDisabled={!isValid}
           isLoading={isLoading}
           onPress={() => void handleSubmit()}
         >
           {t('common.next')}
-        </Button>
+        </AppButton>
       }
     >
       <div className="flex flex-col gap-3">

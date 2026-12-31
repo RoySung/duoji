@@ -1,23 +1,37 @@
+import { useMemberAmountPreview } from '@/components/AmountKeypad/AmountKeypad'
+import { formatAmount } from '@/utils/amountUtils'
+import { useTranslations } from 'next-intl'
+
 type Props = {
-  difference: number
+  details: readonly { userId: string; amount: number }[]
+  totalAmount: number
 }
 
-export function DetailBalanceNotice({ difference }: Props) {
-  if (difference === 0) {
-    return <div aria-hidden className="h-8" />
-  }
+export function DetailBalanceNotice({ details, totalAmount }: Props) {
+  const t = useTranslations('transactionForm')
+  const preview = useMemberAmountPreview()
+  const allocatedAmount = details.reduce(
+    (sum, detail) =>
+      sum + (preview?.memberId === detail.userId ? preview.amount : detail.amount),
+    0
+  )
+  const displayDifference = preview === null ? 0 : allocatedAmount - totalAmount
+  const magnitude = Math.abs(displayDifference)
+  const amount =
+    magnitude < 1e-12
+      ? magnitude.toExponential(2)
+      : formatAmount(magnitude, null, { decimals: 12 })
 
   return (
-    <div aria-live="polite" className="flex h-8 items-center justify-end">
-      <span
-        className={
-          difference > 0
-            ? 'text-body font-semibold tabular-nums text-success-700 dark:text-success-400'
-            : 'text-body font-semibold tabular-nums text-danger-700 dark:text-danger-300'
-        }
-      >
-        {difference > 0 ? `+${difference}` : difference}
-      </span>
-    </div>
+    <p
+      role="status"
+      className="text-center text-body font-medium tabular-nums text-danger-700 dark:text-danger-300"
+    >
+      {displayDifference !== 0 &&
+        t(
+          displayDifference < 0 ? 'detailAmountRemaining' : 'detailAmountOver',
+          { amount }
+        )}
+    </p>
   )
 }

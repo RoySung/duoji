@@ -34,6 +34,12 @@ Changes can be parked（暫存）— temporarily moved out of `openspec/changes/
 
 <!-- SPECTRA:END -->
 
+# Browser testing in Codex on macOS
+
+- Use the Codex in-app browser (`iab`) for local browser smoke tests. Start the app through the normal dev or preview command and exercise it in the in-app browser.
+- For automated Playwright E2E, use the project's bundled browsers in macOS Terminal or CI. The Codex command sandbox can deny macOS browser startup services, including for bundled headless Chromium.
+- Avoid launching a browser process from the Codex shell on macOS. In particular, do not use `channel: 'chrome'`, set an executable path to system Chrome, or fall back to invoking Chrome from `/Applications`. These launches have triggered macOS crash dialogs, including in headless mode.
+
 # Others Notes
 
 - `roadmap.md` and `phase-1.todo.md` are planning and record-keeping documents for ideation, prioritization, and historical notes.

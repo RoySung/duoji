@@ -11,6 +11,7 @@ import {
 import { compactInputClassNames } from '@/components/TransactionModal/formControlStyles'
 import { isSharedWalletUser } from '@/entities/user'
 import { useUserStore } from '@/stores/user'
+import { AppButton } from '@/components/ui/AppButton'
 
 type UserSectionProps = {
   accountBookId: string
@@ -320,9 +321,8 @@ export default function UserSection({ accountBookId }: UserSectionProps) {
           value={newName}
           onValueChange={setNewName}
         />
-        <Button
+        <AppButton
           className="min-h-11 rounded-xl px-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          color="primary"
           disableRipple
           isDisabled={!newName.trim()}
           isLoading={isAdding}
@@ -330,7 +330,7 @@ export default function UserSection({ accountBookId }: UserSectionProps) {
           type="submit"
         >
           {t('userSection.addButton')}
-        </Button>
+        </AppButton>
       </form>
 
       {!hasSharedWallet ? (

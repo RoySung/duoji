@@ -32,6 +32,7 @@ import { formatAmount } from '@/utils/amountUtils'
 import { SurfaceCard } from '@/components/ui/SurfaceCard'
 import SettlementTransferModal from './SettlementTransferModal'
 import SettlementMarkdownModal from './SettlementMarkdownModal'
+import { AppButton } from '@/components/ui/AppButton'
 
 const SettlementImageModal = dynamic(() => import('./SettlementImageModal'))
 
@@ -419,15 +420,13 @@ export default function SettlementRecordDetail({
                         {t('settlement.detail.done')}
                       </Chip>
                     ) : (
-                      <Button
-                        className="min-h-11 w-full shrink-0 rounded-xl bg-primary px-4 text-body text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring min-[360px]:w-auto"
-                        color="primary"
+                      <AppButton
+                        className="min-h-11 w-full shrink-0 rounded-xl px-4 text-body focus-visible:ring-2 focus-visible:ring-ring min-[360px]:w-auto"
                         size="sm"
-                        variant="flat"
                         onPress={() => setSelectedTransfer(transfer)}
                       >
                         {t('settlement.detail.markDone')}
-                      </Button>
+                      </AppButton>
                     )}
                   </div>
                 </div>
@@ -517,15 +516,13 @@ export default function SettlementRecordDetail({
                             {t('settlement.detail.done')}
                           </Chip>
                         ) : (
-                          <Button
-                            className="min-h-11 w-full shrink-0 rounded-xl bg-primary px-4 text-body text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring min-[360px]:w-auto"
-                            color="primary"
+                          <AppButton
+                            className="min-h-11 w-full shrink-0 rounded-xl px-4 text-body focus-visible:ring-2 focus-visible:ring-ring min-[360px]:w-auto"
                             size="sm"
-                            variant="flat"
                             onPress={() => setSelectedTransfer(transfer)}
                           >
                             {t('settlement.detail.markDone')}
-                          </Button>
+                          </AppButton>
                         )}
                       </div>
                     </div>

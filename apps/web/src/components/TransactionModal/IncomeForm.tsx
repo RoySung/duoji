@@ -5,7 +5,6 @@ import {
   Avatar,
   DatePicker,
   Form,
-  Input,
   Textarea,
   Select,
   SelectItem,
@@ -32,7 +31,7 @@ import {
   compactInputClassNames,
   compactSelectClassNames,
 } from './formControlStyles'
-import { useAmountInputValue } from './useAmountInputValue'
+import { AmountField } from '@/components/AmountKeypad/AmountKeypad'
 import {
   applyIncomeRecipient,
   distributeTransactionAmount,
@@ -47,6 +46,7 @@ type Props = {
   onChange: (nextValue: Transaction) => void
   isEditMode: boolean
   shouldAutoFocusAmount: boolean
+  isAmountReadOnly: boolean
 }
 
 export default function IncomeForm({
@@ -54,6 +54,7 @@ export default function IncomeForm({
   onChange,
   isEditMode,
   shouldAutoFocusAmount,
+  isAmountReadOnly,
 }: Props) {
   const t = useTranslations()
   const now = new Date()
@@ -156,12 +157,6 @@ export default function IncomeForm({
   ])
 
   const date = parseTransactionDateValue(value.date)
-  const amountInput = useAmountInputValue({
-    amount: value.amount,
-    onAmountChange: (nextAmount) => {
-      onChange(distributeTransactionAmount(value, nextAmount))
-    },
-  })
   const { suggestions: tagSuggestions } = useAccountBookTagSuggestions(
     value.accountBookId,
     value.tags
@@ -170,26 +165,21 @@ export default function IncomeForm({
   return (
     <div className="income-form w-full">
       <Form className="flex w-full flex-col gap-5">
-        <Input
+        <AmountField
           autoFocus={shouldAutoFocusAmount}
           size="lg"
+          amount={value.amount}
+          isReadOnly={isAmountReadOnly}
           isRequired
           label={t('transactionForm.amount')}
-          type="text"
-          inputMode="decimal"
           classNames={amountInputClassNames}
-          isClearable
-          onClear={amountInput.handleClear}
-          onFocus={amountInput.handleFocus}
-          onBlur={amountInput.handleBlur}
-          value={amountInput.inputValue}
           startContent={
             <div className="pointer-events-none flex items-center">
               <span className={amountInputCurrencyClassName}>$</span>
             </div>
           }
-          onChange={(event) => {
-            amountInput.handleChange(event.target.value)
+          onCommit={(nextAmount) => {
+            onChange(distributeTransactionAmount(value, nextAmount))
           }}
         />
         <CategorySelector

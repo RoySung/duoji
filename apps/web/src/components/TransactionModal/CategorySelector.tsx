@@ -154,10 +154,10 @@ export default function CategorySelector({
                     role="button"
                     tabIndex={0}
                     className={clsx(
-                      'flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-body text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
+                      'flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
                       child.id === selectedCategoryId
-                        ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                        : 'bg-muted/60'
+                        ? 'bg-action-primary text-white hover:bg-action-primary/90'
+                        : 'bg-muted/60 text-foreground hover:bg-muted'
                     )}
                     onClick={() => onSelectCategory(child)}
                     onKeyDown={(event) => {

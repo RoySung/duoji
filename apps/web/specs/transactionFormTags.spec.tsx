@@ -1,3 +1,4 @@
+import { AmountKeypadProvider } from '../src/components/AmountKeypad/AmountKeypad'
 import React, { useState } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import ExpenseForm from '../src/components/TransactionModal/ExpenseForm'
@@ -325,12 +326,15 @@ function ExpenseFormHarness({
   const [value, setValue] = useState(initialValue)
 
   return (
-    <ExpenseForm
-      value={value}
-      onChange={setValue}
-      isEditMode={isEditMode}
-      shouldAutoFocusAmount={shouldAutoFocusAmount}
-    />
+    <AmountKeypadProvider>
+      <ExpenseForm
+        value={value}
+        onChange={setValue}
+        isEditMode={isEditMode}
+        shouldAutoFocusAmount={shouldAutoFocusAmount}
+        isAmountReadOnly={false}
+      />
+    </AmountKeypadProvider>
   )
 }
 
@@ -349,12 +353,15 @@ function IncomeFormHarness({
   const [value, setValue] = useState(initialValue)
 
   return (
-    <IncomeForm
-      value={value}
-      onChange={setValue}
-      isEditMode={isEditMode}
-      shouldAutoFocusAmount={shouldAutoFocusAmount}
-    />
+    <AmountKeypadProvider>
+      <IncomeForm
+        value={value}
+        onChange={setValue}
+        isEditMode={isEditMode}
+        shouldAutoFocusAmount={shouldAutoFocusAmount}
+        isAmountReadOnly={false}
+      />
+    </AmountKeypadProvider>
   )
 }
 

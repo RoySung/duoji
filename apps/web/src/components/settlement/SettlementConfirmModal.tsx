@@ -42,7 +42,6 @@ import {
   settlementModalContentClassName,
   settlementModalFooterClassName,
   settlementModalHeaderClassName,
-  settlementModalPrimaryActionClassName,
 } from './settlementModalStyles'
 
 const SettlementImageModal = dynamic(() => import('./SettlementImageModal'))
@@ -366,7 +365,7 @@ export default function SettlementConfirmModal({
             {t('common.cancel')}
           </Button>
           <AppButton
-            className={`${settlementModalPrimaryActionClassName} h-auto whitespace-normal py-2`}
+            className={`${settlementModalActionClassName} h-auto whitespace-normal py-2`}
             isDisabled={isSubmitting || transactions.length === 0}
             isLoading={isSubmitting}
             onPress={onConfirm}

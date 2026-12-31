@@ -1,4 +1,9 @@
 import {
+  AmountKeypadFooter,
+  AmountKeypadProvider,
+} from '@/components/AmountKeypad/AmountKeypad'
+import { useTour } from '@reactour/tour'
+import {
   Modal,
   ModalContent,
   ModalHeader,
@@ -73,6 +78,7 @@ export default function TransactionModal({
   const router = useRouter()
   const t = useTranslations()
   const isOnboardingActive = Number(router.query.onboarding) === 6
+  const { isOpen: isTourOpen, currentStep: tourStep, setCurrentStep } = useTour()
   const currentAccountBookId =
     useAccountBookStore((state) => state.currentAccountBookId) ?? ''
   const accountBooks = useAccountBookStore((state) => state.accountBooks)
@@ -86,6 +92,8 @@ export default function TransactionModal({
   const [keyboardInset, setKeyboardInset] = useState(0)
   const keyboardBaseViewportHeightRef = useRef(0)
   const isEditMode = modalMode === 'edit'
+  const isCreatingInTour =
+    isOnboardingActive && isTourOpen && modalMode === 'create'
   const categoriesRef = useLatest(categories)
   const accountBooksRef = useLatest(accountBooks)
   const activeUsersRef = useLatest(activeUsers)
@@ -222,6 +230,12 @@ export default function TransactionModal({
   }, [isOpen])
 
   const Form = formMap[draft.type]
+  useEffect(() => {
+    if (isOpen && isCreatingInTour && tourStep === 1 && draft.amount > 0) {
+      setCurrentStep(2)
+    }
+  }, [draft.amount, isCreatingInTour, isOpen, setCurrentStep, tourStep])
+
   const isSaveDisabled =
     isSubmitting ||
     draft.amount <= 0 ||
@@ -352,7 +366,9 @@ export default function TransactionModal({
           nextDraft.accountBookId !== currentAccountBookId
         ) {
           setCurrentAccountBookId(nextDraft.accountBookId)
-          void router.push(`/account-books/${nextDraft.accountBookId}`)
+          if (!isCreatingInTour) {
+            void router.push(`/account-books/${nextDraft.accountBookId}`)
+          }
         }
 
         addToast({
@@ -360,6 +376,12 @@ export default function TransactionModal({
           color: 'success',
           description: t('transactionModal.toast.createdDesc'),
         })
+
+        if (isCreatingInTour) {
+          void router.replace(
+            `/account-books/${nextDraft.accountBookId}/settlement?onboarding=7`
+          )
+        }
       }
 
       handleClose()
@@ -424,126 +446,134 @@ export default function TransactionModal({
       >
         <ModalContent
           style={modalViewportStyle}
-          className="flex min-h-0 max-h-[calc(100vh-env(safe-area-inset-top))] flex-col overflow-hidden overscroll-contain bg-card pb-[calc(100vh-100dvh+env(safe-area-inset-bottom)+var(--transaction-modal-keyboard-inset))] text-card-foreground sm:max-h-[calc(100vh-4rem)] sm:pb-0"
+          className="flex min-h-0 max-h-[calc(100vh-env(safe-area-inset-top))] flex-col overflow-hidden overscroll-contain bg-card [--amount-keypad-safe-area:0px] pb-[calc(100vh-100dvh+env(safe-area-inset-bottom)+var(--transaction-modal-keyboard-inset))] text-card-foreground sm:max-h-[calc(100vh-4rem)] sm:pb-0"
         >
-          <ModalHeader className="shrink-0 border-b border-border px-5 py-4 sm:px-6">
-            <div className="flex w-full flex-col items-center gap-3">
-              <h2 className="text-title font-semibold text-foreground">
-                {modalMode === 'edit'
-                  ? t('transactionModal.titleEdit')
-                  : modalMode === 'view'
-                  ? t('transactionModal.titleView')
-                  : t('transactionModal.titleCreate')}
-              </h2>
-              <Tabs
-                fullWidth
-                aria-label={t('transactionModal.typeAriaLabel')}
-                selectedKey={draft.type}
-                size="md"
-                classNames={transactionTabsClassNames}
-                onSelectionChange={(key) => {
-                  setDraft((currentDraft) =>
-                    changeTransactionDraftType(
-                      currentDraft,
-                      key as TransactionType,
-                      accountBooks,
-                      isEditMode ? allUsers : activeUsers,
-                      categories
+          <AmountKeypadProvider>
+            <ModalHeader className="shrink-0 border-b border-border px-5 py-4 sm:px-6">
+              <div className="flex w-full flex-col items-center gap-3">
+                <h2 className="text-title font-semibold text-foreground">
+                  {modalMode === 'edit'
+                    ? t('transactionModal.titleEdit')
+                    : modalMode === 'view'
+                    ? t('transactionModal.titleView')
+                    : t('transactionModal.titleCreate')}
+                </h2>
+                <Tabs
+                  fullWidth
+                  aria-label={t('transactionModal.typeAriaLabel')}
+                  selectedKey={draft.type}
+                  size="md"
+                  classNames={transactionTabsClassNames}
+                  onSelectionChange={(key) => {
+                    setDraft((currentDraft) =>
+                      changeTransactionDraftType(
+                        currentDraft,
+                        key as TransactionType,
+                        accountBooks,
+                        isEditMode ? allUsers : activeUsers,
+                        categories
+                      )
                     )
-                  )
-                }}
-              >
-                <Tab
-                  key="expense"
-                  title={t('transactionModal.tabExpense')}
-                ></Tab>
-                <Tab key="income" title={t('transactionModal.tabIncome')}></Tab>
-              </Tabs>
-            </div>
-          </ModalHeader>
-          <ModalBody
-            className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-5 py-5 [-webkit-overflow-scrolling:touch] sm:px-6"
-            onFocusCapture={handleModalBodyFocusCapture}
-          >
-            <div className="flex flex-col gap-4">
-              {/* Reset field-local UI state whenever the transaction draft changes. */}
-              <Form
-                key={draft.id}
-                value={draft}
-                onChange={modalMode === 'view' ? () => {} : setDraft} // eslint-disable-line @typescript-eslint/no-empty-function
-                isEditMode={isEditMode}
-                shouldAutoFocusAmount={modalMode === 'create'}
-              />
-              {modalMode === 'edit' ? (
-                <div className="rounded-xl bg-danger-50 px-4 py-4 ring-1 ring-danger-200 dark:bg-danger-50/10 dark:ring-danger-400/30">
-                  <div className="flex flex-col gap-3">
-                    <div className="flex flex-col gap-1">
-                      <h3 className="text-body font-semibold text-danger">
-                        {t('transactionModal.delete.heading')}
-                      </h3>
-                      <p className="text-body text-danger-700 dark:text-danger-300">
-                        {t('transactionModal.delete.warning')}
-                      </p>
-                    </div>
-                    <div className="flex justify-end">
-                      <AppButton
-                        className="min-h-11 rounded-xl text-body"
-                        tone="danger"
-                        isDisabled={isDeleteDisabled}
-                        onPress={() => setIsDeleteConfirmOpen(true)}
-                      >
-                        {t('common.delete')}
-                      </AppButton>
+                  }}
+                >
+                  <Tab
+                    key="expense"
+                    title={t('transactionModal.tabExpense')}
+                  ></Tab>
+                  <Tab
+                    key="income"
+                    title={t('transactionModal.tabIncome')}
+                  ></Tab>
+                </Tabs>
+              </div>
+            </ModalHeader>
+            <ModalBody
+              className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-5 py-5 [-webkit-overflow-scrolling:touch] sm:px-6"
+              onFocusCapture={handleModalBodyFocusCapture}
+            >
+              <div className="flex flex-col gap-4">
+                {/* Reset field-local UI state whenever the transaction draft changes. */}
+                <Form
+                  key={draft.id}
+                  value={draft}
+                  onChange={modalMode === 'view' ? () => {} : setDraft} // eslint-disable-line @typescript-eslint/no-empty-function
+                  isEditMode={isEditMode}
+                  shouldAutoFocusAmount={modalMode === 'create'}
+                  isAmountReadOnly={modalMode === 'view'}
+                />
+                {modalMode === 'edit' ? (
+                  <div className="rounded-xl bg-danger-50 px-4 py-4 ring-1 ring-danger-200 dark:bg-danger-50/10 dark:ring-danger-400/30">
+                    <div className="flex flex-col gap-3">
+                      <div className="flex flex-col gap-1">
+                        <h3 className="text-body font-semibold text-danger">
+                          {t('transactionModal.delete.heading')}
+                        </h3>
+                        <p className="text-body text-danger-700 dark:text-danger-300">
+                          {t('transactionModal.delete.warning')}
+                        </p>
+                      </div>
+                      <div className="flex justify-end">
+                        <AppButton
+                          className="min-h-11 rounded-xl text-body"
+                          tone="danger"
+                          isDisabled={isDeleteDisabled}
+                          onPress={() => setIsDeleteConfirmOpen(true)}
+                        >
+                          {t('common.delete')}
+                        </AppButton>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ) : null}
-            </div>
-          </ModalBody>
-          <ModalFooter
-            className={`shrink-0 border-t border-border bg-card px-5 py-4 sm:px-6 ${
-              modalMode === 'view'
-                ? 'flex justify-end'
-                : 'grid grid-cols-2 gap-3'
-            }`}
-          >
-            {modalMode === 'view' ? (
-              <AppButton
-                className="min-h-11 rounded-xl px-5 text-body"
-                appearance="flat"
-                tone="neutral"
-                onPress={handleClose}
+                ) : null}
+              </div>
+            </ModalBody>
+            <AmountKeypadFooter>
+              <ModalFooter
+                className={`shrink-0 border-t border-border bg-card px-5 py-4 sm:px-6 ${
+                  modalMode === 'view'
+                    ? 'flex justify-end'
+                    : 'grid grid-cols-2 gap-3'
+                }`}
               >
-                {t('common.close')}
-              </AppButton>
-            ) : (
-              <>
-                <AppButton
-                  className="min-h-11 w-full rounded-xl text-body"
-                  appearance="flat"
-                  tone="neutral"
-                  onPress={handleClose}
-                >
-                  {t('common.cancel')}
-                </AppButton>
-                <span
-                  className="block w-full"
-                  data-onboarding-anchor="transaction-form-submit"
-                >
+                {modalMode === 'view' ? (
                   <AppButton
-                    className="min-h-11 w-full rounded-xl text-body"
-                    tone="primary"
-                    isDisabled={isSaveDisabled}
-                    onPress={handleSave}
+                    className="min-h-11 rounded-xl px-5 text-body"
+                    appearance="flat"
+                    tone="neutral"
+                    onPress={handleClose}
                   >
-                    {modalMode === 'edit'
-                      ? t('common.save')
-                      : t('common.create')}
+                    {t('common.close')}
                   </AppButton>
-                </span>
-              </>
-            )}
-          </ModalFooter>
+                ) : (
+                  <>
+                    <AppButton
+                      className="min-h-11 w-full rounded-xl text-body"
+                      appearance="flat"
+                      tone="neutral"
+                      onPress={handleClose}
+                    >
+                      {t('common.cancel')}
+                    </AppButton>
+                    <span
+                      className="block w-full"
+                      data-onboarding-anchor="transaction-form-submit"
+                    >
+                      <AppButton
+                        className="min-h-11 w-full rounded-xl text-body"
+                        tone="primary"
+                        isDisabled={isSaveDisabled}
+                        onPress={handleSave}
+                      >
+                        {modalMode === 'edit'
+                          ? t('common.save')
+                          : t('common.create')}
+                      </AppButton>
+                    </span>
+                  </>
+                )}
+              </ModalFooter>
+            </AmountKeypadFooter>
+          </AmountKeypadProvider>
         </ModalContent>
       </Modal>
 
