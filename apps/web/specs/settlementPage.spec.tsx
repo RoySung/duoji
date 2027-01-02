@@ -11,6 +11,7 @@ import { ThemeProvider } from 'next-themes'
 import { useRouter } from 'next/router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import dayjs from 'dayjs'
+import type { ReactNode } from 'react'
 import SettlementPage from '../src/pages/account-books/[id]/settlement'
 import SettlementRecordDetailPage from '../src/pages/account-books/[id]/settlement/[recordId]'
 import SettlementConfirmModal from '../src/components/settlement/SettlementConfirmModal'
@@ -68,6 +69,11 @@ const FAKE_SETTINGS_REPO = {
 
 jest.mock('next/router', () => ({
   useRouter: jest.fn(),
+}))
+
+jest.mock('framer-motion', () => ({
+  ...jest.requireActual('framer-motion'),
+  AnimatePresence: ({ children }: { children: ReactNode }) => children,
 }))
 
 jest.mock('@/utils/genUuid', () => {
@@ -933,11 +939,7 @@ describe('Settlement page', () => {
       fireEvent.click(keypad.getByRole('button', { name: digit, exact: true }))
     }
     fireEvent.click(keypad.getByRole('button', { name: 'Done' }))
-    const createButton = await screen.findByRole(
-      'button',
-      { name: 'Create' },
-      { timeout: 5000 }
-    )
+    const createButton = await screen.findByRole('button', { name: 'Create' })
     fireEvent.change(screen.getByLabelText('Description'), {
       target: { value: 'Dinner after settlement' },
     })

@@ -18,6 +18,7 @@ export type OnboardingSubStep = {
   descriptionKey: string
   showNextButton?: boolean
   waitForAnchor?: boolean
+  styles?: StepType['styles']
 }
 
 export type OnboardingStep = 3 | 4 | 5 | 6 | 7 | 8
@@ -156,6 +157,8 @@ export default function OnboardingTutorial({
         selector: sub.selector,
         highlightedSelectors: sub.highlightedSelectors,
         mutationObservables: sub.highlightedSelectors,
+        resizeObservables: sub.highlightedSelectors,
+        styles: sub.styles,
         position: 'top',
         content: ({ setCurrentStep }) => {
           const isLast = idx === totalSubSteps - 1

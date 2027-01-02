@@ -19,6 +19,8 @@ const SUB_STEPS: OnboardingSubStep[] = [
     titleKey: 'onboarding.step7.sub2.title',
     descriptionKey: 'onboarding.step7.sub2.description',
     showNextButton: false,
+    // The keypad can change size or unmount while this step stays active.
+    styles: { clickArea: (base) => ({ ...base, pointerEvents: 'none' }) },
   },
   {
     selector: '[data-onboarding-anchor="transaction-form-category"]',

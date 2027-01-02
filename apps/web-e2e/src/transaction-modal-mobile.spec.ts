@@ -127,6 +127,7 @@ test.describe('transaction modal mobile layout', () => {
   test('opens the keypad from the full amount field in payer and split details', async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     const name = 'Mobile Detail User'
     await createAccountBookAndSkipOnboarding(page, 'Mobile Detail Book', {
       name,
@@ -185,6 +186,8 @@ test.describe('transaction modal mobile layout', () => {
       await keypad.getByRole('button', { name: '5', exact: true }).tap()
       await keypad.getByRole('button', { name: '0', exact: true }).tap()
       await keypad.getByRole('button', { name: 'Done', exact: true }).tap()
+      await expect(memberAmount).toHaveValue('50')
+      await expect(save).toBeEnabled()
       await save.tap()
       await expect(detail).toBeHidden()
     }

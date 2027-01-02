@@ -54,3 +54,21 @@ it('keeps the amount instructions accessible inside the open transaction dialog'
     HTMLElement.prototype.scrollIntoView = scrollIntoView
   }
 })
+
+it('lets the amount field and keypad receive pointer events while the tour measures them', async () => {
+  const scrollIntoView = HTMLElement.prototype.scrollIntoView
+  HTMLElement.prototype.scrollIntoView = jest.fn()
+
+  try {
+    render(<TransactionTourExample />)
+    fireEvent.click(screen.getByRole('button', { name: 'New Transaction' }))
+    await screen.findByRole('heading', { name: 'Enter the amount' })
+
+    const maskClickArea = document.querySelector<SVGElement>(
+      '.reactour__mask rect[style*="clip-path"]'
+    )
+    expect(maskClickArea?.style.pointerEvents).toBe('none')
+  } finally {
+    HTMLElement.prototype.scrollIntoView = scrollIntoView
+  }
+})
