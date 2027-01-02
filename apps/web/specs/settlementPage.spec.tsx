@@ -10,6 +10,7 @@ import { HeroUIProvider, addToast } from '@heroui/react'
 import { ThemeProvider } from 'next-themes'
 import { useRouter } from 'next/router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import dayjs from 'dayjs'
 import SettlementPage from '../src/pages/account-books/[id]/settlement'
 import SettlementRecordDetailPage from '../src/pages/account-books/[id]/settlement/[recordId]'
 import SettlementConfirmModal from '../src/components/settlement/SettlementConfirmModal'
@@ -49,6 +50,7 @@ import {
   useOpenCreateTransaction,
 } from '../src/components/TransactionModal/TransactionModalLauncher'
 import { transactionRangeQueryKey } from '../src/hooks/transactionQueryUtils'
+import { TransactionDateFormat } from '../src/utils/transactionUtils'
 
 const FAKE_SETTINGS_REPO = {
   async getSettings() {
@@ -912,10 +914,11 @@ describe('Settlement page', () => {
 
   it('creates a transaction in place and updates transaction query caches', async () => {
     const { queryClient } = renderSettlementPage()
+    const today = dayjs()
     const rangeKey = transactionRangeQueryKey(
       'book-1',
-      '2026/01/01',
-      '2026/12/31'
+      today.subtract(1, 'day').format(TransactionDateFormat),
+      today.add(1, 'day').format(TransactionDateFormat)
     )
     queryClient.setQueryData<Transaction[]>(rangeKey, [])
 
@@ -923,14 +926,22 @@ describe('Settlement page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open transaction' }))
     expect(await screen.findByRole('dialog')).toBeTruthy()
 
-    fireEvent.change(screen.getByLabelText('Amount'), {
-      target: { value: '240' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+    const keypad = within(
+      await screen.findByRole('group', { name: 'Amount keypad' })
+    )
+    for (const digit of ['2', '4', '0']) {
+      fireEvent.click(keypad.getByRole('button', { name: digit, exact: true }))
+    }
+    fireEvent.click(keypad.getByRole('button', { name: 'Done' }))
+    const createButton = await screen.findByRole(
+      'button',
+      { name: 'Create' },
+      { timeout: 5000 }
+    )
     fireEvent.change(screen.getByLabelText('Description'), {
       target: { value: 'Dinner after settlement' },
     })
-    fireEvent.click(await screen.findByRole('button', { name: 'Create' }))
+    fireEvent.click(createButton)
 
     await waitFor(() => {
       expect(queryClient.getQueryData<Transaction[]>(rangeKey)).toEqual([
