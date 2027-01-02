@@ -67,6 +67,9 @@ test.describe('onboarding flow', () => {
     // Step 6 — transactions page coachmark anchored on create-transaction button
     await expect(page).toHaveURL(/onboarding=6/)
     await expect(
+      page.getByRole('heading', { name: 'Open the new transaction form' })
+    ).toBeVisible()
+    await expect(
       page.locator('[data-onboarding-anchor="create-transaction"]')
     ).toBeVisible()
     await page.locator('[data-onboarding-anchor="create-transaction"]').click()

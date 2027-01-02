@@ -1,4 +1,5 @@
 import { ReactNode, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { useRouter } from 'next/router'
 import { useTour } from '@reactour/tour'
 import OnboardingTutorial, {
@@ -52,11 +53,26 @@ export default function TransactionTutorial({
   children: ReactNode
 }) {
   return (
-    <OnboardingTutorial step={6} subSteps={SUB_STEPS}>
+    <OnboardingTutorial
+      step={6}
+      subSteps={SUB_STEPS}
+      wrapper={TransactionTourLayer}
+    >
       <TransactionTutorialAdvancer />
       {children}
     </OnboardingTutorial>
   )
+}
+
+function TransactionTourLayer({ children }: { children?: ReactNode }) {
+  const { currentStep } = useTour()
+  if (currentStep === 0) return <>{children}</>
+
+  // HeroUI hides content outside the open dialog from assistive technology.
+  const dialog = document
+    .querySelector(SUB_STEPS[1].selector)
+    ?.closest('[role="dialog"]')
+  return dialog ? createPortal(children, dialog) : null
 }
 
 function TransactionTutorialAdvancer() {

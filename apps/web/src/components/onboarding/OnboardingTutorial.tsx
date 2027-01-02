@@ -1,4 +1,9 @@
-import { TourProvider, useTour, type StepType } from '@reactour/tour'
+import {
+  TourProvider,
+  useTour,
+  type StepType,
+  type TourProps,
+} from '@reactour/tour'
 import { useRouter } from 'next/router'
 import { useTranslations } from 'next-intl'
 import { ReactNode, useCallback, useEffect, useMemo, useRef } from 'react'
@@ -26,6 +31,7 @@ type OnboardingTutorialProps = {
   selector?: string
   titleKey?: string
   descriptionKey?: string
+  wrapper?: TourProps['Wrapper']
   children: ReactNode
 }
 
@@ -99,6 +105,7 @@ export default function OnboardingTutorial({
   selector,
   titleKey,
   descriptionKey,
+  wrapper,
   children,
 }: OnboardingTutorialProps) {
   const router = useRouter()
@@ -205,6 +212,7 @@ export default function OnboardingTutorial({
   return (
     <TourProvider
       steps={steps}
+      Wrapper={wrapper}
       showBadge={false}
       showCloseButton
       showNavigation={false}

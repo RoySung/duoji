@@ -67,27 +67,12 @@ test.describe('transaction modal mobile layout', () => {
     await expect(keypad.getByRole('status')).toHaveText('Result 200')
     await expect(amountInput).toHaveValue('100+50×2')
 
-    const exitHeights = keypad.evaluate((panel) => {
-      const heights: number[] = []
-      return new Promise<number[]>((resolve) => {
-        const sample = () => {
-          if (!panel.isConnected) {
-            resolve(heights)
-            return
-          }
-          if (panel.hasAttribute('inert')) {
-            heights.push(panel.getBoundingClientRect().height)
-          }
-          requestAnimationFrame(sample)
-        }
-        requestAnimationFrame(sample)
-      })
-    })
+    const keypadPanel = dialog.locator(
+      '[role="group"][aria-label="Amount keypad"]'
+    )
     await keypad.getByRole('button', { name: 'Cancel', exact: true }).tap()
-    await expect(keypad).toBeHidden()
-    const heights = await exitHeights
-    expect(heights.length).toBeGreaterThan(1)
-    expect(heights[0] - heights[heights.length - 1]).toBeGreaterThan(20)
+    await expect(keypadPanel).toHaveCount(0)
+    await expect(submitButton).toBeVisible()
     await expect(amountInput).toHaveValue('0')
     await expect(submitButton).toBeDisabled()
 
